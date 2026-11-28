@@ -1,0 +1,13 @@
+#Entornos virtuales
+ven/
+.ven/
+env/
+
+# Archivos temporales y caché
+__pycache__
+*.py[cod]
+*$py.class
+
+# Archivos del sistema
+*~
+.DS_Store
