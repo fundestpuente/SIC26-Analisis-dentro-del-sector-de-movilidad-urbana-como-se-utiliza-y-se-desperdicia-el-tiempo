@@ -11,3 +11,10 @@ __pycache__
 # Archivos del sistema
 *~
 .DS_Store
+# Entorno virtual y archivos de Jupyter
+.venv/
+.ipynb_checkpoints/
+
+# Datasets grandes de volumen vehicular
+data/raw/traffic_volume.csv
+data/processed/traffic_volume_clean.csv

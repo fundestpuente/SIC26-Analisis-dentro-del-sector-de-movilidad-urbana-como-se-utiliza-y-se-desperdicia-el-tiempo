@@ -8,3 +8,9 @@ scikit-learn==1.9.1
 scipy==1.18.1
 threadpoolctl==3.8.0
 tzdata==2026.6
+
+# Traffic Volume Analysis
+matplotlib==3.11.2
+seaborn==0.13.2
+jupyter
+ipykernel
