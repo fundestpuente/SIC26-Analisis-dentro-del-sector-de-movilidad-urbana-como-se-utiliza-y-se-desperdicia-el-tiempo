@@ -11,3 +11,7 @@ __pycache__
 # Archivos del sistema
 *~
 .DS_Store
+
+# Archivos de datos
+*.csv
+*.parquet
