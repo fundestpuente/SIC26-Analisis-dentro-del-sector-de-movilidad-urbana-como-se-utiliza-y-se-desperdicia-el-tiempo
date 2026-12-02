@@ -20,3 +20,4 @@ ubicado en la carpeta data/raw , de igual forma se debe colocar la ruta del escr
 de \SIC26-Analisis-dentro-del-sector-de-movilidad-urbana-como-se-utiliza-y-se-desperdicia-el-tiempo-main\data\raw\MTA_Subway_Hourly_Ridership__2020-2024_20261128.csv
 
 
+-Importante: Para ejecutar la normalización de autobuses, descarguen el CSV original desde el enlace en data/raw/FUENTE_DE_DATOS_MTA_BUS_ROUTES.txt. Desde la raíz del proyecto, ejecuten python src/scripts/normalize_buses.py --entrada "/ruta/al/archivo.csv" y reemplacen esa ruta por la del archivo descargado. El resultado se guarda en data/processed/bus_segments.csv
