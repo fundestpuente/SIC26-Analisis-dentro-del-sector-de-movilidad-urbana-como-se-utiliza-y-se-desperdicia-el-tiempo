@@ -2,6 +2,8 @@
 ven/
 .ven/
 env/
+.venv/
+.agents/skills/developing-with-streamlit
 
 # Archivos temporales y caché
 __pycache__
