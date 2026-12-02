@@ -47,9 +47,8 @@ def preparar_encuesta():
     if faltantes:
         print("Faltan columnas en la encuesta:", ", ".join(faltantes))
         return pd.DataFrame()
-    anio = pd.read_csv(ENCUESTA, usecols=["year"])["year"]
     validos = (
-        anio.eq(ANIO) & duracion_valida(datos)
+        datos["year"].eq(ANIO) & duracion_valida(datos)
         & datos["day_of_week"].isin(range(1, 8)) & datos["hour"].isin(range(24))
     )
     datos = datos.loc[validos].rename(columns={
@@ -168,6 +167,25 @@ def preparar_clasificacion(mapa):
     clases = datos.groupby(grupos + ["medio"], as_index=False, dropna=False)["volumen"].sum()
     horas = clases.groupby(grupos, as_index=False, dropna=False)["volumen"].sum().assign(medio=TODOS)
     return resumir_horas_viales(pd.concat([horas, clases]), "clasificacion")
+
+
+def tabla_de_franja(datos, dia, hora, zona):
+    # El notebook y el panel muestran el mismo indicador y la misma cobertura.
+    franja = datos.loc[
+        datos["dia"].eq(dia) & datos["hora"].eq(hora)
+        & datos["distrito"].eq(zona) & datos["medio"].eq(TODOS)
+    ].set_index("fuente")
+    filas = []
+    for fuente, (nombre, unidad, muestra) in INDICADORES.items():
+        resultado, cobertura = None, "Sin datos"
+        if fuente in franja.index:
+            fila = franja.loc[fuente]
+            resultado = fila["suma"] / fila["base"]
+            cantidad = f"{int(fila['observaciones']):,}".replace(",", ".")
+            cobertura = f"{cantidad} {muestra}"
+        filas.append({"Fuente": nombre, "Indicador": unidad,
+                      "Resultado": resultado, "Cobertura": cobertura})
+    return pd.DataFrame(filas)
 
 
 def preparar_cruce():

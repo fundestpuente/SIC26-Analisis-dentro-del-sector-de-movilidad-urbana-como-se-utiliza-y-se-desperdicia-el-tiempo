@@ -330,6 +330,9 @@ def mostrar_app():
         return
 
     catalogo_completo = leer_csv(archivo, archivo.stat().st_mtime_ns)
+    if catalogo_completo.empty:
+        st.info("El catálogo no tiene tramos disponibles. Revisa el CSV y regenera los resultados.")
+        return
     izquierda, centro, derecha = st.columns(3)
     ruta = izquierda.selectbox("Ruta", sorted(catalogo_completo["route_id"].unique()))
     catalogo = catalogo_completo.loc[catalogo_completo["route_id"].eq(ruta)].copy()

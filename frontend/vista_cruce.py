@@ -3,7 +3,7 @@ import pandas as pd
 import streamlit as st
 
 from backend.comparar_movilidad import DISTRITOS, MODOS
-from backend.cruzar_fuentes import ANIO, ARCHIVO_CRUCE, CIUDAD, INDICADORES, TODOS
+from backend.cruzar_fuentes import ANIO, ARCHIVO_CRUCE, CIUDAD, INDICADORES, TODOS, tabla_de_franja
 from frontend.vista_movilidad import DIAS, MAPA_DISTRITOS, leer_distritos
 
 CLASES = {
@@ -22,21 +22,7 @@ def cargar_cruce(archivo, modificacion):
 
 
 def mostrar_frente_a_frente(datos, dia, hora, zona):
-    # Conservamos una fila por fuente, incluso cuando falta cobertura.
-    franja = datos.loc[
-        datos["dia"].eq(dia) & datos["hora"].eq(hora)
-        & datos["distrito"].eq(zona) & datos["medio"].eq(TODOS)
-    ].set_index("fuente")
-    filas = []
-    for fuente, (nombre, unidad, muestra) in INDICADORES.items():
-        descripcion = "Sin datos"
-        valor = None
-        if fuente in franja.index:
-            valor = franja.at[fuente, "valor"]
-            cantidad = f"{franja.at[fuente, 'observaciones']:,.0f}".replace(",", ".")
-            descripcion = f"{cantidad} {muestra}"
-        filas.append({"Fuente": nombre, "Indicador": unidad, "Resultado": valor, "Cobertura": descripcion})
-    st.dataframe(pd.DataFrame(filas), hide_index=True, column_config={
+    st.dataframe(tabla_de_franja(datos, dia, hora, zona), hide_index=True, column_config={
         "Resultado": st.column_config.NumberColumn(format="%.2f"),
     }, alt="Cinco indicadores para el mismo día, hora y distrito.")
 
@@ -156,5 +142,6 @@ def mostrar_cruce(vista):
     if vista == "Semana":
         mostrar_calor(elegido.loc[elegido["distrito"].eq(zona)], fuente)
     else:
+        st.caption("El mapa muestra todos los distritos. El selector de distrito filtra la tabla superior.")
         mostrar_distritos(elegido.loc[elegido["dia"].eq(dia) & elegido["hora"].eq(hora)
                                      & elegido["distrito"].isin(DISTRITOS)], fuente)

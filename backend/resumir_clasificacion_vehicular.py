@@ -7,12 +7,20 @@ procesados = raiz / 'data' / 'processed'
 salida = procesados / 'analisis_clasificacion_vehicular'
 salida.mkdir(parents=True, exist_ok=True)
 
-# Leemos los conteos limpios para preparar las tablas de consulta.
-df = pd.read_csv(procesados / 'nyc_vehicle_counts_clean.csv', parse_dates=['Date'])
+archivo = procesados / 'nyc_vehicle_counts_clean.csv'
+if not archivo.is_file():
+    print('Primero genera el CSV limpio con python src/scripts/normalize_vehicle_counts.py.')
+    quit(1)
+
+# Cada fila del CSV es una clase. Sumamos las clases para obtener el total del tramo y hora.
+df = pd.read_csv(archivo, parse_dates=['Date'])
+tramo_hora = ['SegmentID', 'Roadway Name', 'From', 'To', 'Direction', 'Date', 'Hour', 'Time_Range']
+horas = df.groupby(tramo_hora, dropna=False, as_index=False)['Vehicle_Count'].sum()
+horas['Is_Weekend'] = horas['Date'].dt.day_of_week.ge(5)
 
 # 1. Perfil horario de los conteos de vehículos
 resumen_hora = (
-    df.groupby(['Hour', 'Time_Range'], as_index=False)['Vehicle_Count']
+    horas.groupby(['Hour', 'Time_Range'], as_index=False)['Vehicle_Count']
     .agg(Promedio_Vehiculos='mean', Total_Vehiculos='sum', Mediana='median')
     .sort_values('Hour')
 )
@@ -29,18 +37,18 @@ resumen_vehiculo['Porcentaje'] = (
 ).round(2)
 resumen_vehiculo.to_csv(salida / 'dashboard_tipo_vehiculo.csv', index=False)
 
-# 3. Día laboral vs. Fin de semana por hora (para gráfica comparativa)
+# 3. De lunes a viernes frente al fin de semana. El archivo no distingue feriados.
 resumen_semana = (
-    df.groupby(['Is_Weekend', 'Hour'], as_index=False)['Vehicle_Count']
+    horas.groupby(['Is_Weekend', 'Hour'], as_index=False)['Vehicle_Count']
     .mean()
     .rename(columns={'Vehicle_Count': 'Promedio_Vehiculos'})
 )
-resumen_semana['Tipo_Dia'] = resumen_semana['Is_Weekend'].map({False: 'Laboral', True: 'Fin de semana'})
+resumen_semana['Tipo_Dia'] = resumen_semana['Is_Weekend'].map({False: 'Lunes a viernes', True: 'Fin de semana'})
 resumen_semana.to_csv(salida / 'dashboard_laboral_vs_finde.csv', index=False)
 
-# 4. Las 20 combinaciones de vía y sentido con más vehículos por registro
+# 4. Las 20 combinaciones de vía y sentido con más vehículos por tramo y hora
 resumen_vias = (
-    df.groupby(['Roadway Name', 'Direction'], as_index=False)['Vehicle_Count']
+    horas.groupby(['Roadway Name', 'Direction'], as_index=False)['Vehicle_Count']
     .agg(Promedio_Horario='mean', Maximo_Registrado='max', Registros='count')
     .sort_values('Promedio_Horario', ascending=False)
     .head(20)

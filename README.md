@@ -1,4 +1,4 @@
-# Titulo: Análisis dentro del sector de movilidad urbana, como se utiliza y se desperdicia el tiempo en cada trayecto.  
+# El costo invisible del tráfico
 
 **Curso:** Samsung Innovation Campus – Módulo de Python (Ecuador 2026)  
 **Sección:** EC-A
@@ -15,24 +15,27 @@
 
 ---
 
-## 📝 Descripción del Proyecto
-Es un proyecto de ciencia de datos enfocado en analizar el impacto de la movilidad urbana en el tiempo cotidiano de los habitantes de Nueva York, tomando como punto de partida el funcionamiento de su sistema de transporte público y particular. La iniciativa surge de una problemática presente en las grandes ciudades: el tiempo que las personas destinan a sus desplazamientos y cómo los retrasos, las variaciones en los tiempos de recorrido y la imprevisibilidad del transporte pueden afectar sus actividades diarias.
+## Qué muestra el proyecto
 
-Mediante el uso de Python y técnicas de análisis de datos, se recopilará, procesará y estudiará información proveniente de fuentes públicas relacionadas con la movilidad de Nueva York. Se aplicarán procedimientos de limpieza y transformación de datos, análisis exploratorio (EDA), estadística descriptiva y visualización, con el propósito de identificar patrones de comportamiento, tendencias temporales y diferencias en la eficiencia de los desplazamientos según el tipo de transporte y horarios.
+Analizamos la movilidad de Nueva York con cinco fuentes públicas. El Índice de Tiempo Perdido estima los minutos adicionales de cada tramo de autobús respecto a su propia referencia histórica. Las demás fuentes aportan duración de viajes encuestados, entradas estimadas al metro y conteos de vehículos.
 
-Uno de los elementos centrales del proyecto será el desarrollo de un indicador propio denominado Índice de Tiempo Perdido, orientado a cuantificar las diferencias entre los tiempos de desplazamiento esperados y los observados. Este indicador permitirá estudiar no solamente la duración de los recorridos, sino también la variabilidad e imprevisibilidad que experimentan los habitantes.
+Para empezar la revisión, abre el [notebook del equipo](notebooks/analisis_movilidad.ipynb). Tiene una sección por integrante, ejemplos de las columnas y una tabla que cruza las cinco fuentes. El panel permite cambiar los filtros y explorar la cobertura.
 
-Como resultado, se busca desarrollar un dashboard interactivo que permita explorar los hallazgos mediante gráficos, comparaciones e indicadores estadísticos. De esta manera, la información obtenida podrá convertirse en conocimiento útil para comprender las dinámicas de movilidad urbana e identificar oportunidades de mejora en la planificación y gestión del transporte.
-
-El propósito principal es demostrar cómo la ciencia de datos puede transformar registros cotidianos en información significativa para la toma de decisiones. Más allá de medir cuánto tarda una persona en llegar a su destino, el proyecto busca responder una pregunta fundamental: ¿cuánto tiempo de nuestras vidas estamos perdiendo debido a la forma en que nos movilizamos por la ciudad
-
----
-
-## ⚙️ Instrucciones de Instalación y Ejecución
+## Ejecución
 
 ### Instalación y datos
 
-Usa Python 3.13 o posterior. Desde la raíz del proyecto, activa tu entorno virtual e instala las dependencias con `python -m pip install -r requirements.txt`. La encuesta de movilidad ya viene en el repositorio.
+La instalación y la ejecución se verificaron con Python 3.14. Abre una terminal en la raíz del proyecto y prepara el entorno virtual.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+En Windows con PowerShell, activa el entorno con `.venv\Scripts\Activate.ps1`. Para ejecutar el notebook en VS Code, habilita la extensión Jupyter, instala el kernel con `python -m pip install ipykernel` y selecciona el intérprete de `.venv`. Las explicaciones del notebook se pueden leer directamente en GitHub. Las celdas generan las tablas al ejecutarse con los CSV locales.
+
+El CSV limpio de la [Encuesta de movilidad de 2024](https://data.cityofnewyork.us/Transportation/Citywide-Mobility-Survey-Trip-2024/wgnh-qwsg) ya viene en el repositorio. Si necesitas regenerarlo, guarda su CSV original como `data/raw/Citywide_Mobility_Survey_-_Trip_2024_20261127.csv` y ejecuta `python src/scripts/normalize_mobility.py`.
 
 Para reproducir el panel completo desde una copia nueva, descarga los siguientes archivos y guárdalos con estos nombres.
 
@@ -42,7 +45,7 @@ Para reproducir el panel completo desde una copia nueva, descarga los siguientes
 | [Automated Traffic Volume Counts](https://data.cityofnewyork.us/Transportation/Automated-Traffic-Volume-Counts/7ym2-wayt) | `data/raw/traffic_volume.csv` |
 | [Vehicle Classification Counts 2011–2025](https://data.cityofnewyork.us/Transportation/Vehicle-Classification-Counts-2011-2025-/96ay-ea4r) | `data/raw/vehicle_classification_counts.csv` |
 
-Ejecuta los comandos desde la raíz. El script de metro descarga un resumen oficial de 2024 y necesita conexión en ese paso. Las descargas de los portales pueden incluir actualizaciones respecto a las copias con las que se hizo el análisis.
+Ejecuta los comandos desde la raíz. El paso de metro descarga el resumen oficial de 2024 y requiere conexión. Los datos de autobuses ocupan varios GB y su preparación puede tardar. Los CSV nuevos se generan en local y Git los ignora. Las descargas de los portales pueden incluir actualizaciones y cambiar los resultados de ejemplo.
 
 ```bash
 python src/scripts/normalize_buses.py
@@ -54,15 +57,23 @@ python -m backend.cruzar_fuentes
 python -m streamlit run frontend/app.py
 ```
 
-Si ya estás en la carpeta `frontend/` con el entorno virtual activo, puedes abrir la aplicación con `streamlit run app.py`.
+Si los datos ya están generados, ejecuta solo el último comando. Si estás en `frontend/` con el entorno virtual activo, usa `streamlit run app.py`. Abre la dirección que imprime Streamlit, normalmente `http://localhost:8501`.
 
 Si ya tienes `data/processed/bus_segments.csv`, puedes empezar por `python backend/analizar_buses.py`. Ese comando genera el resumen, el catálogo de tramos y un CSV por ruta en `data/processed/analisis_buses/`. La vista **Rutas de autobús** usa esos archivos.
 
 Abre **Minutos adicionales por ruta** dentro de **Rutas de autobús** para ordenar las rutas y consultar su cobertura. Para cada ruta, se dividen los minutos adicionales acumulados por el total de recorridos de tramo. Los meses son los que tienen observaciones en al menos uno de los tramos incluidos.
 
-En la pestaña **Mapa** puedes filtrar por día y hora. Cada línea une las dos paradas de referencia y su color muestra los minutos adicionales por recorrido. El mapa usa las coordenadas del CSV. Si ya tenías resultados de una versión anterior, ejecuta de nuevo `python backend/analizar_buses.py` para incluirlas.
+En **Rutas de autobús → Mapa** puedes filtrar por día y hora. Cada línea une las dos paradas de referencia y su color muestra los minutos adicionales por recorrido. El mapa usa las coordenadas del CSV. Si tu catálogo es de una versión anterior, ejecuta de nuevo `python backend/analizar_buses.py` para incluirlas.
 
 En **Comparar rutas** elige dos servicios de rutas distintas que conecten las mismas paradas en el mismo orden. La tabla muestra la distancia y el tiempo promedio a bordo para el día y la hora elegidos. Se necesitan al menos tres meses en común, con el mismo peso para cada mes. Si actualizas desde una versión anterior, vuelve a generar el catálogo para incorporar los códigos de parada y las distancias.
+
+### Recorrido para la revisión
+
+1. En **Panorama** revisa la distribución de los viajes de la encuesta. Esta vista está disponible al clonar el repositorio.
+2. En **Semana → Cinco fuentes**, elige **martes, 08:00, Brooklyn** para reproducir el ejemplo del notebook. Cambia la fuente del gráfico para explorar las franjas.
+3. En **Mapa → Cinco fuentes**, usa el día y la hora para ver la distribución por distrito. El filtro de distrito se aplica a la tabla superior.
+4. En **Comparar medios**, prueba **Queens → Queens**, martes a las **17:00**, de **1 a menos de 3 km**. Activa la opción de ampliar la franja y observa cómo cambia la cobertura.
+5. En **Rutas de autobús**, elige una ruta y un tramo para ver el tiempo a bordo, la referencia y el índice.
 
 ### Comparación entre medios
 
@@ -80,7 +91,7 @@ En **Semana** y **Mapa**, selecciona **Cinco fuentes**. La tabla alinea los indi
 
 Para asignar distrito a la clasificación vehicular se exige coincidencia de código de segmento, nombre de vía, extremos y sentido con el archivo de tráfico. Las observaciones sin distrito confirmado contribuyen al perfil de toda la cobertura. Cada fuente conserva su unidad y fechas observadas. En 2024, la encuesta se realizó de mayo a julio y la clasificación tiene mediciones de febrero a abril. El cruce permite comparar sus perfiles semanales históricos.
 
-La cobertura de metro se valida por fecha, hora local y distrito con el [archivo oficial de MTA](https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-2020-2024/wujg-7c2s). El resumen usa el modo `subway`, que cubre cuatro distritos. El notebook y el CSV limpio compartido por el equipo quedan como referencia del análisis original.
+La cobertura de metro se valida por fecha, hora local y distrito con el [archivo oficial de MTA](https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-2020-2024/wujg-7c2s). El resumen usa el modo `subway`, que cubre cuatro distritos. La preparación del metro se explica en el [notebook del equipo](notebooks/analisis_movilidad.ipynb).
 
 ### Clasificación vehicular
 
@@ -93,7 +104,7 @@ python src/scripts/normalize_vehicle_counts.py
 python backend/resumir_clasificacion_vehicular.py
 ```
 
-Esta fuente mide volumen vehicular en los tramos y horarios observados. El panel usa el CSV limpio para calcular el perfil por clase de vehículo.
+Esta fuente mide volumen vehicular en los tramos y horarios observados. El panel usa el CSV limpio para calcular el perfil por clase de vehículo. Las tablas auxiliares de perfil horario, días y vías suman primero las clases de cada tramo y hora. La composición por tipo de vehículo usa los conteos de cada clase.
 
 ### Indicadores de autobuses
 
@@ -107,14 +118,19 @@ Esta fuente mide volumen vehicular en los tramos y horarios observados. El panel
 
 ## Estructura del proyecto
 
+El [notebook del equipo](notebooks/analisis_movilidad.ipynb) presenta las cinco fuentes, sus variables principales y un ejemplo del cruce. Ábrelo en Jupyter o VS Code y usa el entorno de Python del proyecto.
+
 ```text
-├── src/scripts/             # Scripts y notebooks de normalización
+├── notebooks/               # Análisis conjunto de las cinco fuentes
+├── src/scripts/             # Scripts de normalización
 ├── backend/
 │   ├── analizar_buses.py    # Consultas y resultados precalculados de autobuses
-│   └── comparar_movilidad.py # Lectura y cálculos de la encuesta de movilidad
+│   ├── comparar_movilidad.py # Lectura y cálculos de la encuesta de movilidad
+│   └── cruzar_fuentes.py     # Resumen común que usan el notebook y el panel
 ├── frontend/
 │   ├── app.py              # Entrada de Streamlit y pantallas de autobuses
-│   └── vista_movilidad.py  # Mapa y comparación entre medios
+│   ├── vista_movilidad.py  # Encuesta y comparación entre medios
+│   └── vista_cruce.py      # Tabla y gráficos de las cinco fuentes
 ├── data/
 │   ├── raw/                # Datos originales
 │   ├── processed/          # Datos normalizados y resultados de análisis
@@ -126,8 +142,8 @@ Esta fuente mide volumen vehicular en los tramos y horarios observados. El panel
 ---
 
 ## ✅ Herramientas Implementadas
-- **Lenguaje:** Python 3.13+
-- **Librerías principales:** `pandas, numpy, matplotlib, seaborn`
+- **Lenguaje:** Python, verificado con la versión 3.14.
+- **Librerías principales:** Pandas, NumPy y Streamlit.
 - **Otras herramientas:** `Jupyter Notebook / VS Code, Git + GitHub`
 
 ---

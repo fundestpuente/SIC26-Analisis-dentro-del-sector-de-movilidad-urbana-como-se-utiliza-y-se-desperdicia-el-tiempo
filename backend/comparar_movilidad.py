@@ -31,7 +31,7 @@ DISTANCIAS = {
     "10 km o más": (10, float("inf")),
 }
 COLUMNAS = [
-    "day_of_week", "hour", "origin_borough", "destination_borough",
+    "year", "day_of_week", "hour", "origin_borough", "destination_borough",
     "transport_mode", "transport_mode_detail", "travel_time_min", "distance_km",
     "survey_weight", "is_unlinked_trip", "is_synthetic_leg",
     "is_complete_trip_survey", "flag_mode", "flag_duration", "flag_distance",
