@@ -68,3 +68,4 @@ print("Dimensiones finales:", df.shape)
 
 df.to_csv(PROCESSED, index=False)
 print("Dataset limpio guardado correctamente:", PROCESSED)
+
