@@ -1,12 +1,13 @@
-
-    
-  
-# CARGA E INSPECCIÓN INICIAL
-import pandas as pd
 from pathlib import Path
 
-RAW = Path("data/raw/traffic_volume.csv")
-PROCESSED = Path("data/processed/traffic_volume_clean.csv")
+import pandas as pd
+
+RAIZ = Path(__file__).resolve().parents[2]
+RAW = RAIZ / "data" / "raw" / "traffic_volume.csv"
+PROCESSED = RAIZ / "data" / "processed" / "traffic_volume_clean.csv"
+if not RAW.is_file():
+    print(f"Falta el CSV original de volumen de tráfico en {RAW}.")
+    quit(1)
 PROCESSED.parent.mkdir(parents=True, exist_ok=True)
 
 df = pd.read_csv(RAW, dtype={"Vol": "string"}, low_memory=False)

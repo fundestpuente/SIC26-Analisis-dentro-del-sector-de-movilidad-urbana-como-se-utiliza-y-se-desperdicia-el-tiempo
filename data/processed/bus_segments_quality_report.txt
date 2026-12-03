@@ -1,0 +1,232 @@
+==============================================================================
+INFORME DE CALIDAD - bus_segments
+==============================================================================
+Archivo de entrada: /home/carlos/Descargas/csv/mta_bus_2023_2024.csv
+Fuente oficial: https://data.ny.gov/Transportation/MTA-Bus-Route-Segment-Speeds-2023-2024/58t6-89vi/about_data
+Archivo CSV de salida: /home/carlos/Documentos/minut0/SIC26-Analisis-dentro-del-sector-de-movilidad-urbana-como-se-utiliza-y-se-desperdicia-el-tiempo/data/processed/bus_segments.csv
+Archivo Parquet de salida: /home/carlos/Documentos/minut0/SIC26-Analisis-dentro-del-sector-de-movilidad-urbana-como-se-utiliza-y-se-desperdicia-el-tiempo/data/processed/bus_segments.parquet
+
+1. RESUMEN GENERAL
+------------------------------------------------------------------------------
+Filas originales: 11,656,097
+Columnas originales: 24
+Filas finales: 11,656,095
+Filas eliminadas (duplicados exactos): 2
+Columnas finales: 26
+Rutas únicas: 356
+Tramos físicos únicos (route_id|direction|from|to): 4,539
+Viajes representados antes: 169,080,008
+Viajes representados después: 169,079,990
+Diferencia de viajes por duplicados exactos: 18
+
+2. VALORES NULOS ANTES
+------------------------------------------------------------------------------
+Year                                   0
+Month                                  0
+Timestamp                              0
+Day of Week                            0
+Hour of Day                            0
+Route ID                               0
+Direction                              0
+Borough                                0
+Route Type                             0
+Stop Order                             0
+Timepoint Stop ID                      0
+Timepoint Stop Name                 2352
+Timepoint Stop Latitude             2352
+Timepoint Stop Longitude            2352
+Next Timepoint Stop ID                 0
+Next Timepoint Stop Name            2040
+Next Timepoint Stop Latitude        2040
+Next Timepoint Stop Longitude       2040
+Road Distance                          0
+Average Travel Time                    0
+Average Road Speed                     0
+Bus Trip Count                         0
+Timepoint Stop Georeference         2352
+Next Timepoint Stop Georeference    2040
+
+3. VALORES NULOS DESPUÉS
+------------------------------------------------------------------------------
+year                           0
+month                          0
+day_of_week                    0
+hour                           0
+interval_min                   0
+route_id                       0
+direction                      0
+borough                        0
+route_type                     0
+stop_order                     0
+segment_id                     0
+from_stop_id                   0
+from_stop_name              2352
+from_latitude               2352
+from_longitude              2352
+to_stop_id                     0
+to_stop_name                2040
+to_latitude                 2040
+to_longitude                2040
+distance_km                    0
+avg_travel_time_min            0
+avg_speed_kmh                  0
+trip_count                     0
+transport_mode                 0
+is_weekend                     0
+has_complete_coordinates       0
+
+4. INVESTIGACIÓN DE PARADAS SIN NOMBRE/COORDENADAS
+------------------------------------------------------------------------------
+Filas con parada inicial incompleta: 2,352
+Filas con parada final incompleta: 2,040
+Filas con ambas incompletas: 0
+Filas afectadas en total (unión): 4,392
+IDs de parada inicial afectados: {'992055': 2232, '992049': 120}
+IDs de parada final afectados: {'992055': 1920, '992049': 120}
+
+Tramos afectados:
+  Q60 W: 992055 -> 550031: 2,232 filas
+  Q60 E: 550038 -> 992055: 1,920 filas
+  Q37 N: 550072 -> 992049: 120 filas
+  Q37 N: 992049 -> 551219: 120 filas
+
+IDs afectados presentes en el mapa del propio dataset: {'992049': False, '992055': False}
+Registros con coordenadas completas (has_complete_coordinates=True): 11,651,703
+Registros con coordenadas incompletas (has_complete_coordinates=False): 4,392
+Comprobación en fuentes oficiales (2026-11-28): los IDs 992049 y 992055 no aparecen en el dataset MTA Bus Stops (2ucp-7wg5). El dataset MTA Bus Schedules (4fnn-qsea) los confirma como timepoints no-revenue (revenue_stop=0), sin nombre ni coordenadas. Por eso no se imputan nombres ni coordenadas.
+
+5. DUPLICADOS
+------------------------------------------------------------------------------
+Duplicados exactos (todas las columnas): 2 grupos, 4 filas.
+Duplicados exactos eliminados: 2 filas (se conserva la primera de cada grupo).
+Duplicados de clave compuesta: 196,067 grupos, 393,033 filas.
+Clave compuesta usada: Year, Month, Day of Week, Hour of Day, Route ID, Direction, Borough, Route Type, Stop Order, Timepoint Stop ID, Next Timepoint Stop ID
+Los grupos de clave compuesta se conservan porque difieren en distancia, tiempo, velocidad y/o cantidad de viajes. No son redundantes.
+Duplicados exactos después de la limpieza: 0 (la regla conserva una sola fila por grupo).
+
+6. VALIDACIÓN DE DATOS
+------------------------------------------------------------------------------
+year_out: 0
+month_out: 0
+hour_out: 0
+dow_out: 0
+stop_order_nonpos: 0
+dist_neg: 0
+dist_zero: 0
+time_nonpos: 0
+speed_nonpos: 0
+trips_nonpos: 0
+lat_out: 0
+lon_out: 0
+lat_zero: 0
+lon_zero: 0
+time_mismatch_gt_001: 3,302
+time_mismatch_gt_01: 2,771
+speed_mismatch_gt_001: 8,402
+
+Comprobación de Timestamp: año=0, mes=0, día!=01=0, hora=0 discrepancias.
+Comprobación de georreferencias en 200,000 filas: from=0 discrepancias, next=0 discrepancias.
+Consistencia de IDs de parada: {'unique_ids': 3305, 'ids_multiple_names': 0, 'ids_multiple_lat': 0, 'ids_multiple_lon': 0}
+Rango de Stop Order: 1 a 124.
+Los huecos en Stop Order son normales: el dataset solo incluye timepoints, no todas las paradas del recorrido.
+
+7. VALORES ATÍPICOS (NO SE ELIMINAN)
+------------------------------------------------------------------------------
+Cuantiles globales (0, 0.01, 0.1, 1, 25, 50, 75, 90, 99, 99.9, 100):
+  Stop Order [orden]: min=1.000000, max=124.000000
+    q=[1.0, 1.0, 1.0, 1.0, 6.0, 16.0, 29.0, 43.0, 66.0, 106.0, 124.0]
+  Road Distance [km]: min=0.035406, max=42.045721
+    q=[0.035405568, 0.035405568, 0.099779328, 0.27519782400000004, 1.132978176, 1.717170048, 2.476780416, 3.6065399040000004, 13.114544256, 24.806428416000003, 42.04572134400001]
+  Average Travel Time [min]: min=0.033318, max=89.966640
+    q=[0.033318, 0.058338, 0.747918, 1.478208, 5.229168, 7.859526, 11.346972, 15.713334, 35.02153343999997, 53.59500542400001, 89.96664]
+  Average Road Speed [km/h]: min=0.257495, max=64.372806
+    q=[0.25749504, 0.7211148607376169, 3.092950393462106, 5.531562916332904, 10.182638938744548, 13.11458205772028, 17.11437563333026, 22.16521352483532, 36.88937173004127, 56.975257054751, 64.37280632880089]
+  Bus Trip Count [viajes]: min=1.000000, max=110.000000
+    q=[1.0, 1.0, 1.0, 2.0, 8.0, 12.0, 20.0, 27.0, 44.0, 64.0, 110.0]
+
+Límites IQR (1.5 * IQR) y conteo de atípicos:
+  Stop Order [orden]: Q1=6.000000, Q3=29.000000, límites=(-28.500000, 63.500000), bajos=0, altos=165,863
+  Road Distance [km]: Q1=1.132978, Q3=2.476780, límites=(-0.882725, 4.492484), bajos=0, altos=696,024
+  Average Travel Time [min]: Q1=5.229168, Q3=11.346972, límites=(-3.947538, 20.523678), bajos=0, altos=506,702
+  Average Road Speed [km/h]: Q1=10.182639, Q3=17.114376, límites=(-0.214966, 27.511981), bajos=0, altos=436,491
+  Bus Trip Count [viajes]: Q1=8.000000, Q3=20.000000, límites=(-10.000000, 38.000000), bajos=0, altos=233,190
+
+No se elimina ningún atípico: velocidades muy bajas y tiempos muy altos pueden representar congestionamiento real.
+Análisis por tramo sobre muestra sistemática de 233,122 filas: 4,462 tramos; atípicos globales evaluables=8,334; porcentaje dentro de los límites de su propio tramo=89.76481881449484.
+
+8. NORMALIZACIÓN APLICADA
+------------------------------------------------------------------------------
+Columnas eliminadas por redundancia comprobada:
+  - Timestamp: día siempre 01; año, mes y hora coinciden con Year/Month/Hour of Day.
+  - Timepoint Stop Georeference: coincide con POINT(longitud latitud).
+  - Next Timepoint Stop Georeference: coincide con POINT(longitud latitud).
+
+Conversiones de unidades:
+  - Road Distance (millas) -> distance_km: × 1.609344
+  - Average Road Speed (mph) -> avg_speed_kmh: × 1.609344
+  - Average Travel Time (minutos) -> avg_travel_time_min: sin cambio
+
+Estandarización temporal:
+  - day_of_week: 1=lunes ... 7=domingo
+  - hour: 0-23
+  - interval_min: 60 (dataset horario)
+  - No se crean fechas exactas a partir del timestamp mensual.
+
+Estandarización de categorías:
+  - borough: {'Bronx': 'bronx', 'Brooklyn': 'brooklyn', 'Manhattan': 'manhattan', 'Queens': 'queens', 'Staten Island': 'staten_island', 'Other': 'other'}
+  - route_type: {'Express': 'express', 'Limited': 'limited', 'Local': 'local', 'SBS': 'sbs', 'School': 'school', 'School Limited': 'school_limited'}
+  - direction: se conserva E/N/S/W (este/oeste/norte/sur).
+
+Columnas añadidas:
+  - interval_min, segment_id, transport_mode, is_weekend, has_complete_coordinates
+
+9. COMPARACIÓN ANTES / DESPUÉS
+------------------------------------------------------------------------------
+Filas: 11,656,097 -> 11,656,095
+Columnas: 24 -> 26
+Memoria estimada antes (suma de bloques): 3.437 GB
+Memoria estimada después (suma de bloques): 2.629 GB
+Rutas únicas después: 356
+Tramos físicos únicos después: 4,539
+
+Tipos finales:
+  year: int16
+  month: int8
+  day_of_week: int8
+  hour: int8
+  interval_min: int8
+  route_id: string
+  direction: string
+  borough: string
+  route_type: string
+  stop_order: int16
+  segment_id: string
+  from_stop_id: string
+  from_stop_name: string
+  from_latitude: float64
+  from_longitude: float64
+  to_stop_id: string
+  to_stop_name: string
+  to_latitude: float64
+  to_longitude: float64
+  distance_km: float64
+  avg_travel_time_min: float64
+  avg_speed_kmh: float64
+  trip_count: int32
+  transport_mode: string
+  is_weekend: bool
+  has_complete_coordinates: bool
+
+Tamaños de archivo:
+  CSV: 2.345 GB
+  Parquet: 0.318 GB
+
+10. NOTAS Y LÍMITES
+------------------------------------------------------------------------------
+  - No se calcularon indicadores de congestionamiento ni tiempos perdidos.
+  - No se imputaron nombres, coordenadas ni métricas.
+  - No se eliminaron atípicos por criterios estadísticos.
+  - El análisis por tramo de atípicos se hizo sobre una muestra sistemática, no sobre todos los registros.
+  - El dataset original no se modificó.
+  - Para leer el CSV con los identificadores como texto, usar dtype={'route_id':'string','from_stop_id':'string','to_stop_id':'string'}.
+  - En el CSV los booleanos se escriben como true/false; en Parquet son booleanos nativos.

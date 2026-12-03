@@ -1,0 +1,2 @@
+Link de descarga del csv original "MTA Bus Route Segment Speeds"
+https://data.ny.gov/Transportation/MTA-Bus-Route-Segment-Speeds-2023-2024/58t6-89vi/about_data
